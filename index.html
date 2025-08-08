@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YMCA Digital Sign</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+      background-color: black;
+    }
+    .media-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+    .media-container img,
+    .media-container iframe {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+      display: none;
+    }
+    .clock {
+      position: absolute;
+      top: 20px;
+      right: 40px;
+      font-size: 80px;
+      color: #FFD100; /* YMCA Yellow */
+      font-weight: bold;
+      text-shadow: 2px 2px #000;
+      z-index: 2;
+    }
+    .weather {
+      position: absolute;
+      top: 120px;
+      right: 40px;
+      font-size: 50px;
+      color: #EF3C42; /* YMCA Red */
+      font-weight: bold;
+      z-index: 2;
+    }
+    .weather-icon {
+      width: 60px;
+      vertical-align: middle;
+    }
+    .welcome {
+      position: absolute;
+      top: 30px;
+      left: 40px;
+      font-size: 80px;
+      color: #EC008C; /* YMCA Magenta */
+      font-weight: bold;
+      text-shadow: 1px 1px #000000;
+      z-index: 2;
+    }
+    .welcome img {
+      height: 60px;
+      vertical-align: middle;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="media-container">
+    <div class="clock" id="clock"></div>
+    <div class="weather" id="weather">Loading weather...</div>
+    <div class="welcome">Welcome to the YMCA! <img src="images/y-logo.png" alt="YMCA Logo"></div>
+
+    <img id="photo1" src="images/photo1.jpg" alt="YMCA Photo 1">
+    <img id="photo2" src="images/photo2.jpg" alt="YMCA Photo 2">
+    <img id="photo3" src="images/photo3.jpg" alt="YMCA Photo 3">
+
+    <iframe id="video"
+      src="https://www.youtube.com/embed/NYOnvegxZrM?autoplay=1&mute=1&loop=1&playlist=NYOnvegxZrM"
+      allow="autoplay; encrypted-media"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <script>
+    // Weather
+    async function updateWeather() {
+      const apiKey = "5ab0d9170706b9fc7fb28f106338bf6b";
+      const city = "Duluth";
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=imperial`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const temp = Math.round(data.main.temp);
+        const condition = data.weather[0].main;
+        const iconCode = data.weather[0].icon;
+        const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+        document.getElementById("weather").innerHTML = `
+          <img src="${iconUrl}" class="weather-icon">
+          ${city}: ${temp}°F, ${condition}
+        `;
+      } catch (error) {
+        document.getElementById("weather").textContent = "Weather unavailable";
+      }
+    }
+
+    setInterval(updateWeather, 60000);
+    updateWeather();
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours().toString().padStart(2, '0');
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const seconds = now.getSeconds().toString().padStart(2, '0');
+      document.getElementById("clock").textContent = `${hours}:${minutes}:${seconds}`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Slideshow
+    const mediaItems = [
+      document.getElementById("photo1"),
+      document.getElementById("photo2"),
+      document.getElementById("photo3"),
+      document.getElementById("video")
+    ];
+
+    let currentIndex = 0;
+
+    function showNextItem() {
+      mediaItems.forEach(item => item.style.display = "none");
+      mediaItems[currentIndex].style.display = "block";
+      currentIndex = (currentIndex + 1) % mediaItems.length;
+      let delay = (currentIndex === 0) ? 120000 : 60000;
+      setTimeout(showNextItem, delay);
+    }
+
+    showNextItem();
+  </script>
+</body>
+</html>
